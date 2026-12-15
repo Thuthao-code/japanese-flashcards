@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+vocabulary.db
+.venv/
+venv/
