@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>日本語 — Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;700&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='common.css') }}">
+<style>
+  .quiz-wrap { max-width: 680px; margin: 0 auto; }
+
+  .setup-row { margin-bottom: 20px; }
+  .seg { display: flex; gap: 6px; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* Question */
+  .progress-bar {
+    height: 4px;
+    background: var(--washi);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+  .progress-fill { height: 100%; background: var(--red); width: 0; transition: width 0.3s; }
+
+  .q-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: rgba(26,10,0,0.45);
+    margin-bottom: 16px;
+  }
+
+  .q-card {
+    background: var(--ink);
+    background-image: radial-gradient(circle at 30% 30%, rgba(200,140,140,0.15) 0%, transparent 60%);
+    border-radius: 4px;
+    padding: 40px 24px;
+    text-align: center;
+    margin-bottom: 20px;
+    min-height: 170px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .q-main {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 56px;
+    color: #fff;
+    line-height: 1.2;
+    word-break: break-word;
+  }
+  .q-main.small { font-size: 30px; font-family: 'Noto Sans JP', sans-serif; font-weight: 500; }
+
+  .q-sub { margin-top: 10px; font-size: 14px; color: var(--sakura); letter-spacing: 3px; }
+  .q-hint { margin-top: 12px; font-size: 11px; color: rgba(255,255,255,0.35); letter-spacing: 3px; text-transform: uppercase; }
+
+  .options { display: grid; gap: 10px; }
+
+  .opt {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-align: left;
+    background: #fff;
+    border: 1px solid rgba(26,10,0,0.15);
+    border-radius: 2px;
+    padding: 14px 18px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 16px;
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .opt:hover:not(:disabled) { border-color: var(--ink); background: var(--washi); }
+  .opt:disabled { cursor: default; }
+
+  .opt-key {
+    flex: none;
+    width: 24px; height: 24px;
+    border: 1px solid rgba(26,10,0,0.25);
+    border-radius: 50%;
+    font-size: 11px;
+    display: flex; align-items: center; justify-content: center;
+    color: rgba(26,10,0,0.5);
+  }
+  .opt-jp { font-family: 'Noto Serif JP', serif; font-size: 22px; }
+  .opt-read { font-size: 12px; color: rgba(26,10,0,0.45); margin-left: 8px; }
+
+  .opt.correct { background: #e8f4e8; border-color: var(--moss); color: var(--moss); }
+  .opt.wrong { background: #fdedec; border-color: var(--red); color: var(--red); }
+  .opt.correct .opt-key { background: var(--moss); border-color: var(--moss); color: #fff; }
+  .opt.wrong .opt-key { background: var(--red); border-color: var(--red); color: #fff; }
+
+  .feedback {
+    margin-top: 16px;
+    min-height: 24px;
+    font-size: 14px;
+    text-align: center;
+    color: rgba(26,10,0,0.6);
+  }
+  .feedback .ex { display: block; margin-top: 6px; font-size: 12px; font-style: italic; color: rgba(26,10,0,0.45); }
+
+  .next-row { margin-top: 12px; display: none; }
+
+  /* Result */
+  .result { text-align: center; }
+  .score-big {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 72px;
+    line-height: 1;
+    margin: 12px 0 4px;
+    color: var(--ink);
+  }
+  .score-sub { color: rgba(26,10,0,0.5); letter-spacing: 3px; font-size: 13px; margin-bottom: 24px; }
+
+  .wrong-list { text-align: left; margin: 20px 0; display: grid; gap: 8px; }
+  .wrong-item {
+    background: #fff;
+    border: 1px solid rgba(26,10,0,0.08);
+    border-left: 3px solid var(--red);
+    padding: 10px 16px;
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    font-size: 14px;
+  }
+  .wrong-item .jp { font-family: 'Noto Serif JP', serif; font-size: 20px; }
+  .wrong-item .rd { font-size: 12px; color: var(--red); }
+
+  .notice {
+    text-align: center;
+    padding: 40px 20px;
+    color: rgba(26,10,0,0.5);
+    line-height: 1.8;
+  }
+  .notice a { color: var(--red); }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <span class="logo-jp">日本語</span>
+    <span class="logo-sub">Quiz · Trắc nghiệm từ vựng</span>
+  </div>
+  <nav>
+    <a href="/">TRANG CHỦ</a>
+    <a href="/flashcard">FLASHCARD</a>
+    <a href="/quiz" class="current">QUIZ</a>
+    <a href="/grammar">NGỮ PHÁP</a>
+  </nav>
+</header>
+
+<div class="container">
+  <div class="quiz-wrap">
+
+    <!-- SETUP -->
+    <div id="setup" class="panel">
+      <div class="panel-header">
+        <div class="accent"></div>
+        <h2>クイズ設定 — Cài đặt bài quiz</h2>
+      </div>
+      <div class="panel-body">
+        <div class="setup-row">
+          <label>Kiểu câu hỏi</label>
+          <div class="seg" id="modeSeg">
+            <button type="button" class="seg-btn active" data-mode="jp2vn">日本語 → Nghĩa</button>
+            <button type="button" class="seg-btn" data-mode="vn2jp">Nghĩa → 日本語</button>
+          </div>
+        </div>
+
+        <div class="setup-row">
+          <label>Cấp độ</label>
+          <div class="chips" id="levelChips">
+            <button type="button" class="chip active" data-level="all">Tất cả</button>
+            {% for lvl in ['N5','N4','N3','N2','N1'] %}
+            <button type="button" class="chip" data-level="{{ lvl }}">{{ lvl }}</button>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="setup-row">
+          <label>Số câu hỏi</label>
+          <select id="countSel">
+            <option value="5">5 câu</option>
+            <option value="10" selected>10 câu</option>
+            <option value="20">20 câu</option>
+            <option value="0">Tất cả từ</option>
+          </select>
+        </div>
+
+        <div id="setupMsg" class="notice hidden"></div>
+        <button type="button" class="btn-submit moss" id="startBtn">始める ▶ BẮT ĐẦU</button>
+      </div>
+    </div>
+
+    <!-- PLAY -->
+    <div id="play" class="hidden">
+      <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
+      <div class="q-meta">
+        <span id="qNum">Câu 1/10</span>
+        <span id="qScore">Đúng: 0</span>
+      </div>
+
+      <div class="q-card">
+        <div class="q-main" id="qMain"></div>
+        <div class="q-sub" id="qSub"></div>
+        <div class="q-hint" id="qHint"></div>
+      </div>
+
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback"></div>
+      <div class="next-row" id="nextRow">
+        <button type="button" class="btn-submit" id="nextBtn">TIẾP THEO →</button>
+      </div>
+    </div>
+
+    <!-- RESULT -->
+    <div id="result" class="panel hidden">
+      <div class="panel-body result">
+        <div class="section-title" style="justify-content:center">結果 — Kết quả</div>
+        <div class="score-big" id="scoreBig">0/0</div>
+        <div class="score-sub" id="scoreSub"></div>
+
+        <div id="wrongBox" class="hidden">
+          <div class="section-title">Cần ôn lại</div>
+          <div class="wrong-list" id="wrongList"></div>
+        </div>
+
+        <button type="button" class="btn-submit moss" id="againBtn">もう一度 ↻ LÀM LẠI</button>
+        <button type="button" class="btn-submit" id="backBtn" style="background:transparent;color:var(--ink);border:1px solid rgba(26,10,0,0.2);margin-top:10px">⚙ ĐỔI CÀI ĐẶT</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const ALL = {{ words | tojson }};
+
+  let mode = 'jp2vn';
+  let level = 'all';
+  let queue = [], idx = 0, score = 0, wrong = [], answered = false;
+
+  const $ = id => document.getElementById(id);
+
+  function shuffle(a) {
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  // Câu trả lời đúng của 1 từ phụ thuộc kiểu quiz
+  const answerOf = w => mode === 'jp2vn' ? w.meaning : w.japanese;
+
+  // ---------- Cài đặt ----------
+  document.querySelectorAll('#modeSeg .seg-btn').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#modeSeg .seg-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    mode = b.dataset.mode;
+  }));
+
+  document.querySelectorAll('#levelChips .chip').forEach(c => c.addEventListener('click', () => {
+    document.querySelectorAll('#levelChips .chip').forEach(x => x.classList.remove('active'));
+    c.classList.add('active');
+    level = c.dataset.level;
+  }));
+
+  function showSetupMsg(html) {
+    const m = $('setupMsg');
+    m.innerHTML = html;
+    m.classList.remove('hidden');
+  }
+
+  function show(id) {
+    ['setup', 'play', 'result'].forEach(s => $(s).classList.toggle('hidden', s !== id));
+  }
+
+  // ---------- Bắt đầu ----------
+  function startQuiz() {
+    $('setupMsg').classList.add('hidden');
+
+    if (ALL.length < 4) {
+      showSetupMsg('Cần ít nhất <b>4 từ vựng</b> để tạo quiz (hiện có ' + ALL.length +
+                   '). <br>Hãy <a href="/flashcard">thêm từ ở trang Flashcard</a> nhé.');
+      return;
+    }
+    const pool = ALL.filter(w => level === 'all' || w.level === level);
+    if (pool.length === 0) {
+      showSetupMsg('Chưa có từ nào ở cấp độ <b>' + level + '</b>. Hãy chọn cấp độ khác.');
+      return;
+    }
+
+    const count = parseInt($('countSel').value, 10);
+    queue = shuffle(pool.slice());
+    if (count > 0) queue = queue.slice(0, count);
+
+    idx = 0; score = 0; wrong = [];
+    show('play');
+    renderQuestion();
+  }
+
+  // ---------- Hiển thị câu hỏi ----------
+  function buildOptions(w) {
+    const correct = answerOf(w);
+    const seen = new Set([correct]);
+    const distractors = [];
+    for (const o of shuffle(ALL.slice())) {
+      const t = answerOf(o);
+      if (o.id !== w.id && t && !seen.has(t)) {
+        seen.add(t);
+        distractors.push(o);
+        if (distractors.length === 3) break;
+      }
+    }
+    return shuffle([w, ...distractors]);
+  }
+
+  function renderQuestion() {
+    answered = false;
+    const w = queue[idx];
+
+    $('qNum').textContent = 'Câu ' + (idx + 1) + '/' + queue.length;
+    $('qScore').textContent = 'Đúng: ' + score;
+    $('progFill').style.width = (idx / queue.length * 100) + '%';
+
+    const main = $('qMain');
+    if (mode === 'jp2vn') {
+      main.textContent = w.japanese;
+      main.classList.remove('small');
+      $('qSub').textContent = w.reading || '';
+      $('qHint').textContent = 'Chọn nghĩa đúng';
+    } else {
+      main.textContent = w.meaning;
+      main.classList.add('small');
+      $('qSub').textContent = w.meaning_en || '';
+      $('qHint').textContent = 'Chọn từ tiếng Nhật đúng';
+    }
+
+    const box = $('options');
+    box.innerHTML = '';
+    buildOptions(w).forEach((o, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'opt';
+      btn.dataset.id = o.id;
+
+      const key = document.createElement('span');
+      key.className = 'opt-key';
+      key.textContent = i + 1;
+      btn.appendChild(key);
+
+      const txt = document.createElement('span');
+      if (mode === 'vn2jp') {
+        txt.className = 'opt-jp';
+        txt.textContent = o.japanese;
+        btn.appendChild(txt);
+        if (o.reading) {
+          const r = document.createElement('span');
+          r.className = 'opt-read';
+          r.textContent = o.reading;
+          btn.appendChild(r);
+        }
+      } else {
+        txt.textContent = o.meaning;
+        btn.appendChild(txt);
+      }
+
+      btn.addEventListener('click', () => choose(btn, o, w));
+      box.appendChild(btn);
+    });
+
+    $('feedback').textContent = '';
+    $('nextRow').style.display = 'none';
+  }
+
+  // ---------- Chọn đáp án ----------
+  function choose(btn, picked, w) {
+    if (answered) return;
+    answered = true;
+
+    const ok = picked.id === w.id;
+    if (ok) score++; else wrong.push(w);
+
+    document.querySelectorAll('#options .opt').forEach(b => {
+      b.disabled = true;
+      if (parseInt(b.dataset.id, 10) === w.id) b.classList.add('correct');
+    });
+    if (!ok) btn.classList.add('wrong');
+
+    const fb = $('feedback');
+    fb.textContent = ok ? '✔ Chính xác!' : '✘ Chưa đúng — đáp án: ' + w.japanese +
+                     (w.reading ? '（' + w.reading + '）' : '') + ' = ' + w.meaning;
+    if (w.example) {
+      const ex = document.createElement('span');
+      ex.className = 'ex';
+      ex.textContent = w.example;
+      fb.appendChild(ex);
+    }
+
+    $('qScore').textContent = 'Đúng: ' + score;
+    $('nextBtn').textContent = (idx === queue.length - 1) ? 'XEM KẾT QUẢ →' : 'TIẾP THEO →';
+    $('nextRow').style.display = 'block';
+  }
+
+  function next() {
+    if (!answered) return;
+    idx++;
+    if (idx >= queue.length) finish(); else renderQuestion();
+  }
+
+  // ---------- Kết quả ----------
+  function finish() {
+    show('result');
+    const total = queue.length;
+    const pct = Math.round(score / total * 100);
+    $('scoreBig').textContent = score + '/' + total;
+    $('scoreSub').textContent = pct + '% — ' +
+      (pct === 100 ? 'HOÀN HẢO! 🎉' : pct >= 70 ? 'TỐT LẮM!' : 'CỐ GẮNG THÊM NHÉ');
+
+    const list = $('wrongList');
+    list.innerHTML = '';
+    wrong.forEach(w => {
+      const row = document.createElement('div');
+      row.className = 'wrong-item';
+      const jp = document.createElement('span'); jp.className = 'jp'; jp.textContent = w.japanese;
+      const rd = document.createElement('span'); rd.className = 'rd'; rd.textContent = w.reading || '';
+      const mn = document.createElement('span'); mn.textContent = w.meaning;
+      row.append(jp, rd, mn);
+      list.appendChild(row);
+    });
+    $('wrongBox').classList.toggle('hidden', wrong.length === 0);
+  }
+
+  $('startBtn').addEventListener('click', startQuiz);
+  $('nextBtn').addEventListener('click', next);
+  $('againBtn').addEventListener('click', startQuiz);
+  $('backBtn').addEventListener('click', () => show('setup'));
+
+  // Phím tắt: 1-4 chọn đáp án, Enter/Space qua câu tiếp
+  document.addEventListener('keydown', e => {
+    if ($('play').classList.contains('hidden')) return;
+    if (['1', '2', '3', '4'].includes(e.key) && !answered) {
+      const b = document.querySelectorAll('#options .opt')[parseInt(e.key, 10) - 1];
+      if (b) b.click();
+    } else if ((e.key === 'Enter' || e.key === ' ') && answered) {
+      e.preventDefault();
+      next();
+    }
+  });
+</script>
+</body>
+</html>

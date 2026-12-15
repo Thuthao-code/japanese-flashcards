@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>日本語 Flashcard</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;700&family=Noto+Sans+JP:wght@300;400;500&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a0a00;
+    --paper: #faf6f0;
+    --washi: #f0e8d8;
+    --red: #c0392b;
+    --gold: #b8860b;
+    --sakura: #e8a0a0;
+    --moss: #4a6741;
+    --shadow: rgba(26,10,0,0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Noto Sans JP', sans-serif;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(circle at 10% 20%, rgba(200,140,140,0.08) 0%, transparent 50%),
+      radial-gradient(circle at 90% 80%, rgba(74,103,65,0.06) 0%, transparent 50%);
+  }
+
+  /* HEADER */
+  header {
+    background: var(--ink);
+    padding: 24px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+
+  .logo {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .logo-jp {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 28px;
+    color: #fff;
+    letter-spacing: 8px;
+    line-height: 1;
+  }
+
+  .logo-sub {
+    font-size: 11px;
+    color: var(--sakura);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+  }
+
+  .header-stats {
+    display: flex;
+    gap: 24px;
+  }
+
+  .stat {
+    text-align: center;
+    color: rgba(255,255,255,0.6);
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+
+  .stat-num {
+    display: block;
+    font-size: 22px;
+    font-weight: 300;
+    color: #fff;
+    font-family: 'Playfair Display', serif;
+  }
+
+  .top-link {
+    color: rgba(255,255,255,0.5);
+    text-decoration: none;
+    font-size: 12px;
+    letter-spacing: 3px;
+    border: 1px solid rgba(255,255,255,0.15);
+    padding: 7px 16px;
+    border-radius: 2px;
+    transition: all 0.2s;
+  }
+  .top-link:hover { color: #fff; border-color: rgba(255,255,255,0.4); }
+  .top-link.current { color: #fff; border-color: var(--sakura); }
+
+  /* MAIN LAYOUT */
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 24px;
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 40px;
+    align-items: start;
+  }
+
+  /* SIDEBAR - ADD FORM */
+  .sidebar {
+    position: sticky;
+    top: 100px;
+  }
+
+  .panel {
+    background: #fff;
+    border: 1px solid rgba(26,10,0,0.1);
+    border-radius: 2px;
+    overflow: hidden;
+    box-shadow: 4px 4px 0 var(--washi), 8px 8px 0 rgba(26,10,0,0.05);
+  }
+
+  .panel-header {
+    background: var(--ink);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .panel-header h2 {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 14px;
+    color: #fff;
+    letter-spacing: 3px;
+    font-weight: 400;
+  }
+
+  .panel-header .accent {
+    width: 3px;
+    height: 18px;
+    background: var(--sakura);
+    border-radius: 2px;
+  }
+
+  .panel-body { padding: 24px; }
+
+  .form-group {
+    margin-bottom: 16px;
+  }
+
+  label {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(26,10,0,0.5);
+    margin-bottom: 6px;
+  }
+
+  input, textarea, select {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid rgba(26,10,0,0.15);
+    border-radius: 2px;
+    background: var(--paper);
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 14px;
+    color: var(--ink);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--red);
+    box-shadow: 0 0 0 3px rgba(192,57,43,0.08);
+  }
+
+  input.jp-input {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 22px;
+    text-align: center;
+    letter-spacing: 4px;
+    padding: 14px;
+  }
+
+  textarea { resize: vertical; min-height: 72px; }
+
+  .level-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+
+  .level-btn {
+    padding: 8px 0;
+    border: 1px solid rgba(26,10,0,0.2);
+    border-radius: 2px;
+    background: transparent;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--ink);
+    letter-spacing: 1px;
+  }
+
+  .level-btn:hover { background: var(--washi); }
+  .level-btn.active {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+
+  .btn-submit {
+    width: 100%;
+    padding: 14px;
+    background: var(--red);
+    color: #fff;
+    border: none;
+    border-radius: 2px;
+    font-family: 'Noto Serif JP', serif;
+    font-size: 14px;
+    letter-spacing: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 8px;
+  }
+
+  .btn-submit:hover {
+    background: #a93226;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(192,57,43,0.3);
+  }
+
+  /* FLASHCARD PRACTICE */
+  .practice-section {
+    margin-bottom: 32px;
+  }
+
+  .section-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 13px;
+    letter-spacing: 4px;
+    color: rgba(26,10,0,0.4);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(26,10,0,0.1);
+  }
+
+  /* FLASHCARD */
+  .flashcard-area {
+    perspective: 1000px;
+    margin-bottom: 20px;
+  }
+
+  .flashcard {
+    width: 100%;
+    height: 240px;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+  }
+
+  .flashcard.flipped { transform: rotateY(180deg); }
+
+  .card-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+  }
+
+  .card-front {
+    background: var(--ink);
+    background-image:
+      radial-gradient(circle at 30% 30%, rgba(200,140,140,0.15) 0%, transparent 60%),
+      radial-gradient(circle at 80% 70%, rgba(74,103,65,0.1) 0%, transparent 50%);
+  }
+
+  .card-back {
+    background: #fff;
+    transform: rotateY(180deg);
+    border: 1px solid rgba(26,10,0,0.1);
+    box-shadow: 4px 4px 0 var(--washi);
+  }
+
+  .card-kanji {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 72px;
+    color: #fff;
+    line-height: 1;
+    margin-bottom: 12px;
+  }
+
+  .card-level-badge {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    padding: 3px 10px;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 20px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 2px;
+  }
+
+  .card-hint {
+    font-size: 12px;
+    color: rgba(255,255,255,0.35);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  .card-reading {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 28px;
+    color: var(--ink);
+    margin-bottom: 8px;
+    letter-spacing: 4px;
+  }
+
+  .card-meaning {
+    font-size: 22px;
+    color: var(--red);
+    font-weight: 500;
+    margin-bottom: 4px;
+    text-align: center;
+  }
+
+  .card-meaning-en {
+    font-size: 14px;
+    color: var(--moss);
+    font-style: italic;
+    margin-bottom: 10px;
+    text-align: center;
+    letter-spacing: 1px;
+  }
+
+  .card-example {
+    font-size: 12px;
+    color: rgba(26,10,0,0.5);
+    text-align: center;
+    font-style: italic;
+    line-height: 1.6;
+  }
+
+  .card-controls {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+  }
+
+  .ctrl-btn {
+    padding: 10px 24px;
+    border: 1px solid rgba(26,10,0,0.2);
+    border-radius: 2px;
+    background: transparent;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 12px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--ink);
+  }
+
+  .ctrl-btn:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .ctrl-btn.primary {
+    background: var(--moss);
+    color: #fff;
+    border-color: var(--moss);
+  }
+
+  .ctrl-btn.primary:hover { background: #3a5431; }
+
+  /* WORD LIST */
+  .word-grid {
+    display: grid;
+    gap: 10px;
+  }
+
+  .word-card {
+    background: #fff;
+    border: 1px solid rgba(26,10,0,0.08);
+    border-left: 3px solid transparent;
+    border-radius: 2px;
+    padding: 16px 20px;
+    display: grid;
+    grid-template-columns: 80px 1fr auto;
+    gap: 16px;
+    align-items: center;
+    transition: all 0.2s;
+    animation: slideIn 0.3s ease-out;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-10px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .word-card:hover {
+    border-left-color: var(--red);
+    box-shadow: 2px 0 12px rgba(192,57,43,0.08);
+    transform: translateX(2px);
+  }
+
+  .word-jp {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 28px;
+    color: var(--ink);
+    text-align: center;
+    line-height: 1;
+  }
+
+  .word-reading {
+    font-size: 11px;
+    color: var(--red);
+    letter-spacing: 2px;
+    margin-top: 4px;
+    text-align: center;
+    font-family: 'Noto Sans JP', sans-serif;
+  }
+
+  .word-info { flex: 1; }
+
+  .word-meaning {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  .word-meaning-en {
+    font-weight: 400;
+    color: var(--moss);
+    font-style: italic;
+    font-size: 13px;
+  }
+
+  .word-example {
+    font-size: 12px;
+    color: rgba(26,10,0,0.45);
+    font-style: italic;
+    line-height: 1.5;
+  }
+
+  .word-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  .level-tag {
+    padding: 2px 8px;
+    border-radius: 2px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  .N5 { background: #e8f4e8; color: var(--moss); }
+  .N4 { background: #e8f0f8; color: #2471a3; }
+  .N3 { background: #fef9e7; color: #d4ac0d; }
+  .N2 { background: #fdf2e9; color: #ca6f1e; }
+  .N1 { background: #fdedec; color: var(--red); }
+
+  .delete-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: rgba(26,10,0,0.2);
+    font-size: 16px;
+    transition: color 0.2s;
+    padding: 4px;
+    line-height: 1;
+  }
+
+  .delete-btn:hover { color: var(--red); }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: rgba(26,10,0,0.3);
+  }
+
+  .empty-state .empty-char {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 64px;
+    display: block;
+    margin-bottom: 16px;
+    opacity: 0.3;
+  }
+
+  /* FILTER BAR */
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .filter-chip {
+    padding: 5px 14px;
+    border: 1px solid rgba(26,10,0,0.15);
+    border-radius: 20px;
+    background: transparent;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 1px;
+    color: rgba(26,10,0,0.6);
+  }
+
+  .filter-chip:hover { background: var(--washi); }
+  .filter-chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  /* No words fallback */
+  .no-practice {
+    background: var(--washi);
+    border-radius: 4px;
+    padding: 40px;
+    text-align: center;
+    color: rgba(26,10,0,0.4);
+    font-size: 14px;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+  }
+
+  @media (max-width: 768px) {
+    .container { grid-template-columns: 1fr; padding: 20px 16px; }
+    .sidebar { position: static; }
+    header { padding: 16px 20px; }
+    .header-stats { display: none; }
+    .word-card { grid-template-columns: 60px 1fr auto; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="logo-jp">日本語</span>
+    <span class="logo-sub">Vocabulary Flashcards</span>
+  </div>
+  <nav style="display:flex; gap:8px; flex-wrap:wrap;">
+    <a href="/" class="top-link">TRANG CHỦ</a>
+    <a href="/flashcard" class="top-link current">FLASHCARD</a>
+    <a href="/quiz" class="top-link">QUIZ</a>
+    <a href="/grammar" class="top-link">NGỮ PHÁP</a>
+  </nav>
+  <div class="header-stats">
+    <div class="stat">
+      <span class="stat-num">{{ words|length }}</span>
+      tổng từ
+    </div>
+    <div class="stat">
+      <span class="stat-num">{{ words|selectattr('level','eq','N5')|list|length }}</span>
+      N5
+    </div>
+    <div class="stat">
+      <span class="stat-num">{{ words|selectattr('level','eq','N4')|list|length }}</span>
+      N4
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="accent"></div>
+        <h2>追加する — Thêm từ mới</h2>
+      </div>
+      <div class="panel-body">
+        <form method="POST" action="/add" id="addForm">
+          <div class="form-group">
+            <label>漢字 / Từ tiếng Nhật</label>
+            <input type="text" name="japanese" class="jp-input" placeholder="例：桜" required autocomplete="off">
+          </div>
+          <div class="form-group">
+            <label>読み方 / Cách đọc (hiragana)</label>
+            <input type="text" name="reading" placeholder="さくら" autocomplete="off">
+          </div>
+          <div class="form-group">
+            <label>意味 / Nghĩa tiếng Việt</label>
+            <input type="text" name="meaning" placeholder="hoa anh đào" required autocomplete="off">
+          </div>
+          <div class="form-group">
+            <label>English Meaning / Nghĩa tiếng Anh</label>
+            <input type="text" name="meaning_en" placeholder="cherry blossom" autocomplete="off">
+          </div>
+          <div class="form-group">
+            <label>例文 / Câu ví dụ (tuỳ chọn)</label>
+            <textarea name="example" placeholder="桜が咲いている。"></textarea>
+          </div>
+          <div class="form-group">
+            <label>レベル / Cấp độ JLPT</label>
+            <div class="level-grid" id="levelGrid">
+              {% for lvl in ['N5','N4','N3','N2','N1'] %}
+              <button type="button" class="level-btn {% if lvl == 'N5' %}active{% endif %}" data-level="{{ lvl }}">{{ lvl }}</button>
+              {% endfor %}
+            </div>
+            <input type="hidden" name="level" id="levelInput" value="N5">
+          </div>
+          <button type="submit" class="btn-submit">追加 ＋ THÊM VÀO</button>
+        </form>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main>
+    <!-- FLASHCARD PRACTICE -->
+    <div class="practice-section">
+      <div class="section-title">練習 — Luyện tập</div>
+
+      {% if words %}
+      <div class="flashcard-area">
+        <div class="flashcard" id="flashcard" onclick="flipCard()">
+          <div class="card-face card-front" id="cardFront">
+            <span class="card-level-badge" id="cardLevel">N5</span>
+            <div class="card-kanji" id="cardKanji">桜</div>
+            <div class="card-hint">↻ nhấn để lật</div>
+          </div>
+          <div class="card-face card-back" id="cardBack">
+            <div class="card-reading" id="cardReading">さくら</div>
+            <div class="card-meaning" id="cardMeaning">hoa anh đào</div>
+            <div class="card-meaning-en" id="cardMeaningEn">cherry blossom</div>
+            <div class="card-example" id="cardExample">桜が咲いている。</div>
+          </div>
+        </div>
+      </div>
+      <div class="card-controls">
+        <button class="ctrl-btn" onclick="prevCard()">← Trước</button>
+        <button class="ctrl-btn primary" onclick="nextCard()">Tiếp →</button>
+        <button class="ctrl-btn" onclick="shuffleCards()">⇄ Xáo trộn</button>
+      </div>
+      {% else %}
+      <div class="no-practice">Thêm từ vựng đầu tiên để bắt đầu luyện tập ✦</div>
+      {% endif %}
+    </div>
+
+    <!-- WORD LIST -->
+    <div class="section-title">単語帳 — Danh sách từ vựng</div>
+
+    <div class="filter-bar">
+      <button class="filter-chip active" onclick="filterWords('all', this)">Tất cả</button>
+      {% for lvl in ['N5','N4','N3','N2','N1'] %}
+      <button class="filter-chip" onclick="filterWords('{{ lvl }}', this)">{{ lvl }}</button>
+      {% endfor %}
+    </div>
+
+    <div class="word-grid" id="wordGrid">
+      {% if words %}
+        {% for w in words %}
+        <div class="word-card" data-level="{{ w.level }}">
+          <div>
+            <div class="word-jp">{{ w.japanese }}</div>
+            {% if w.reading %}
+            <div class="word-reading">{{ w.reading }}</div>
+            {% endif %}
+          </div>
+          <div class="word-info">
+            <div class="word-meaning">{{ w.meaning }}{% if w.meaning_en %} <span class="word-meaning-en">/ {{ w.meaning_en }}</span>{% endif %}</div>
+            {% if w.example %}
+            <div class="word-example">{{ w.example }}</div>
+            {% endif %}
+          </div>
+          <div class="word-meta">
+            <span class="level-tag {{ w.level }}">{{ w.level }}</span>
+            <form method="POST" action="/delete/{{ w.id }}" style="display:inline">
+              <button type="submit" class="delete-btn" title="Xoá từ này" onclick="return confirm('Xoá từ「{{ w.japanese }}」?')">✕</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state">
+          <span class="empty-char">空</span>
+          Chưa có từ vựng nào. Hãy thêm từ đầu tiên!
+        </div>
+      {% endif %}
+    </div>
+  </main>
+</div>
+
+<script>
+  // Level selector
+  document.querySelectorAll('.level-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('levelInput').value = btn.dataset.level;
+    });
+  });
+
+  // Flashcard logic
+  let words = {{ words | tojson }};
+  let currentIdx = 0;
+  let isFlipped = false;
+
+  function updateCard() {
+    if (!words.length) return;
+    const w = words[currentIdx];
+    document.getElementById('cardKanji').textContent = w.japanese;
+    document.getElementById('cardReading').textContent = w.reading || w.japanese;
+    document.getElementById('cardMeaning').textContent = w.meaning;
+    document.getElementById('cardExample').textContent = w.example || '';
+    document.getElementById('cardLevel').textContent = w.level;
+    // Reset flip
+    const card = document.getElementById('flashcard');
+    card.classList.remove('flipped');
+    isFlipped = false;
+  }
+
+  function flipCard() {
+    const card = document.getElementById('flashcard');
+    card.classList.toggle('flipped');
+    isFlipped = !isFlipped;
+  }
+
+  function nextCard() {
+    currentIdx = (currentIdx + 1) % words.length;
+    updateCard();
+  }
+
+  function prevCard() {
+    currentIdx = (currentIdx - 1 + words.length) % words.length;
+    updateCard();
+  }
+
+  function shuffleCards() {
+    for (let i = words.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [words[i], words[j]] = [words[j], words[i]];
+    }
+    currentIdx = 0;
+    updateCard();
+  }
+
+  // Filter words
+  function filterWords(level, btn) {
+    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.word-card').forEach(card => {
+      if (level === 'all' || card.dataset.level === level) {
+        card.style.display = '';
+      } else {
+        card.style.display = 'none';
+      }
+    });
+  }
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flipCard(); }
+    if (e.key === 'ArrowRight') nextCard();
+    if (e.key === 'ArrowLeft') prevCard();
+  });
+
+  if (words.length) updateCard();
+</script>
+</body>
+</html>

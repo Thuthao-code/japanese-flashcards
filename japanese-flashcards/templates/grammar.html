@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>日本語 — Ngữ pháp</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;700&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='common.css') }}">
+<style>
+  .search-box { margin-bottom: 14px; }
+
+  .g-list { display: grid; gap: 12px; }
+
+  .g-card {
+    background: #fff;
+    border: 1px solid rgba(26,10,0,0.08);
+    border-left: 3px solid transparent;
+    border-radius: 2px;
+    padding: 18px 22px;
+    transition: all 0.2s;
+  }
+
+  .g-card:hover {
+    border-left-color: var(--red);
+    box-shadow: 2px 0 12px rgba(192,57,43,0.08);
+  }
+
+  .g-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .g-pattern {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 24px;
+    letter-spacing: 2px;
+  }
+
+  .g-meta { display: flex; align-items: center; gap: 8px; }
+
+  .g-meaning {
+    color: var(--red);
+    font-weight: 500;
+    font-size: 15px;
+    margin-bottom: 6px;
+  }
+
+  .g-explain {
+    font-size: 13px;
+    color: rgba(26,10,0,0.65);
+    line-height: 1.7;
+    margin-bottom: 8px;
+  }
+
+  .g-example {
+    font-size: 13px;
+    background: var(--paper);
+    border-left: 2px solid var(--sakura);
+    padding: 8px 12px;
+    color: rgba(26,10,0,0.7);
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <span class="logo-jp">日本語</span>
+    <span class="logo-sub">Ngữ pháp · Grammar</span>
+  </div>
+  <nav>
+    <a href="/">TRANG CHỦ</a>
+    <a href="/flashcard">FLASHCARD</a>
+    <a href="/quiz">QUIZ</a>
+    <a href="/grammar" class="current">NGỮ PHÁP</a>
+  </nav>
+</header>
+
+<div class="container two-col">
+  <aside class="sidebar">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="accent"></div>
+        <h2>文法を追加 — Thêm ngữ pháp</h2>
+      </div>
+      <div class="panel-body">
+        <form method="POST" action="/grammar/add">
+          <div class="form-group">
+            <label>文型 / Mẫu câu</label>
+            <input type="text" name="pattern" class="jp-input" placeholder="例：～たい" required autocomplete="off">
+          </div>
+          <div class="form-group">
+            <label>意味 / Nghĩa</label>
+            <input type="text" name="meaning" placeholder="muốn làm ~" required autocomplete="off">
+          </div>
+          <div class="form-group">
+            <label>説明 / Cách dùng (tuỳ chọn)</label>
+            <textarea name="explanation" placeholder="Gắn vào thân động từ (bỏ ます)..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>例文 / Câu ví dụ (tuỳ chọn)</label>
+            <textarea name="example" placeholder="日本に行きたいです。"></textarea>
+          </div>
+          <div class="form-group">
+            <label>レベル / Cấp độ JLPT</label>
+            <div class="level-grid" id="levelGrid">
+              {% for lvl in ['N5','N4','N3','N2','N1'] %}
+              <button type="button" class="level-btn {% if lvl == 'N5' %}active{% endif %}" data-level="{{ lvl }}">{{ lvl }}</button>
+              {% endfor %}
+            </div>
+            <input type="hidden" name="level" id="levelInput" value="N5">
+          </div>
+          <button type="submit" class="btn-submit">追加 ＋ THÊM VÀO</button>
+        </form>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="section-title">文法リスト — Danh sách ngữ pháp ({{ items|length }})</div>
+
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="🔍 Tìm theo mẫu câu hoặc nghĩa..." autocomplete="off">
+    </div>
+
+    <div class="filter-bar">
+      <button class="chip active" data-filter="all">Tất cả</button>
+      {% for lvl in ['N5','N4','N3','N2','N1'] %}
+      <button class="chip" data-filter="{{ lvl }}">{{ lvl }}</button>
+      {% endfor %}
+    </div>
+
+    <div class="g-list" id="gList">
+      {% for g in items %}
+      <div class="g-card" data-level="{{ g.level }}"
+           data-search="{{ (g.pattern ~ ' ' ~ g.meaning ~ ' ' ~ (g.explanation or ''))|lower }}">
+        <div class="g-top">
+          <div class="g-pattern">{{ g.pattern }}</div>
+          <div class="g-meta">
+            <span class="level-tag {{ g.level }}">{{ g.level }}</span>
+            <form method="POST" action="/grammar/delete/{{ g.id }}" style="display:inline">
+              <button type="submit" class="delete-btn" title="Xoá"
+                      onclick="return confirm('Xoá mẫu ngữ pháp này?')">✕</button>
+            </form>
+          </div>
+        </div>
+        <div class="g-meaning">{{ g.meaning }}</div>
+        {% if g.explanation %}<div class="g-explain">{{ g.explanation }}</div>{% endif %}
+        {% if g.example %}<div class="g-example">{{ g.example }}</div>{% endif %}
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <span class="empty-char">文</span>
+        Chưa có mẫu ngữ pháp nào. Hãy thêm mẫu đầu tiên!
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="empty-state" id="noResult" style="display:none">Không tìm thấy kết quả phù hợp.</div>
+  </main>
+</div>
+
+<script>
+  // Chọn cấp độ trong form
+  document.querySelectorAll('.level-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('levelInput').value = btn.dataset.level;
+    });
+  });
+
+  // Lọc + tìm kiếm (chạy ở phía trình duyệt)
+  let currentLevel = 'all';
+  const searchInput = document.getElementById('searchInput');
+
+  function applyFilter() {
+    const q = searchInput.value.trim().toLowerCase();
+    let shown = 0;
+    document.querySelectorAll('.g-card').forEach(card => {
+      const okLevel = currentLevel === 'all' || card.dataset.level === currentLevel;
+      const okSearch = !q || card.dataset.search.includes(q);
+      const show = okLevel && okSearch;
+      card.style.display = show ? '' : 'none';
+      if (show) shown++;
+    });
+    const hasCards = document.querySelectorAll('.g-card').length > 0;
+    document.getElementById('noResult').style.display = (hasCards && shown === 0) ? '' : 'none';
+  }
+
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      currentLevel = chip.dataset.filter;
+      applyFilter();
+    });
+  });
+
+  searchInput.addEventListener('input', applyFilter);
+</script>
+</body>
+</html>

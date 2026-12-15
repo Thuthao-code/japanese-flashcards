@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>日本語 — Trang chủ</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;700&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a0a00;
+    --paper: #faf6f0;
+    --washi: #f0e8d8;
+    --red: #c0392b;
+    --moss: #4a6741;
+    --sakura: #e8a0a0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Noto Sans JP', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-image:
+      radial-gradient(circle at 15% 20%, rgba(232,160,160,0.12) 0%, transparent 50%),
+      radial-gradient(circle at 85% 80%, rgba(74,103,65,0.08) 0%, transparent 50%);
+  }
+
+  /* HEADER */
+  header {
+    background: var(--ink);
+    padding: 28px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.25);
+  }
+
+  .logo-jp {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 32px;
+    color: #fff;
+    letter-spacing: 10px;
+  }
+
+  .logo-sub {
+    display: block;
+    font-size: 11px;
+    color: var(--sakura);
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .header-stat {
+    font-size: 13px;
+    color: rgba(255,255,255,0.45);
+    letter-spacing: 2px;
+  }
+
+  .header-stat span {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 26px;
+    color: #fff;
+    display: block;
+    text-align: center;
+    font-weight: 300;
+  }
+
+  /* HERO */
+  .hero {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 24px;
+    text-align: center;
+  }
+
+  .hero-char {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 120px;
+    color: var(--ink);
+    opacity: 0.06;
+    line-height: 1;
+    position: absolute;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .hero-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 18px;
+    letter-spacing: 8px;
+    color: rgba(26,10,0,0.4);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .hero-sub {
+    font-size: 13px;
+    color: rgba(26,10,0,0.35);
+    letter-spacing: 3px;
+    margin-bottom: 64px;
+  }
+
+  /* CARDS GRID */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px;
+    max-width: 900px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .nav-card {
+    background: #fff;
+    border: 1px solid rgba(26,10,0,0.08);
+    border-radius: 2px;
+    padding: 36px 32px;
+    text-decoration: none;
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 4px 4px 0 var(--washi);
+  }
+
+  .nav-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--red);
+    transform: scaleY(0);
+    transition: transform 0.25s;
+    transform-origin: bottom;
+  }
+
+  .nav-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 6px 10px 0 var(--washi), 0 8px 24px rgba(26,10,0,0.08);
+  }
+
+  .nav-card:hover::before { transform: scaleY(1); }
+
+  .nav-card.disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  .card-icon {
+    font-size: 36px;
+    line-height: 1;
+    font-family: 'Noto Serif JP', serif;
+  }
+
+  .card-label {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--red);
+  }
+
+  .card-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 20px;
+    letter-spacing: 2px;
+    color: var(--ink);
+  }
+
+  .card-desc {
+    font-size: 13px;
+    color: rgba(26,10,0,0.45);
+    line-height: 1.7;
+    letter-spacing: 0.5px;
+  }
+
+  .card-badge {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    letter-spacing: 2px;
+    font-weight: 600;
+  }
+
+  .badge-ready { background: #e8f4e8; color: var(--moss); }
+  .badge-soon { background: var(--washi); color: rgba(26,10,0,0.4); }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 24px;
+    font-size: 11px;
+    color: rgba(26,10,0,0.25);
+    letter-spacing: 3px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo-jp">日本語</div>
+    <span class="logo-sub">Learning Dashboard</span>
+  </div>
+  <div class="header-stat">
+    <span>{{ total }}</span>
+    từ đã học
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-title">ようこそ — Chào mừng</div>
+  <div class="hero-sub">Chọn công cụ học tiếng Nhật</div>
+
+  <div class="cards-grid">
+
+    <!-- FLASHCARD -->
+    <a href="/flashcard" class="nav-card">
+      <span class="card-badge badge-ready">Sẵn sàng</span>
+      <div class="card-icon">単</div>
+      <div class="card-label">Vocabulary</div>
+      <div class="card-title">Flashcard</div>
+      <div class="card-desc">Thêm và luyện tập từ vựng với thẻ lật. Hỗ trợ N1–N5, nghĩa Việt & Anh.</div>
+    </a>
+
+    <!-- QUIZ -->
+    <a href="/quiz" class="nav-card">
+      <span class="card-badge badge-ready">Sẵn sàng</span>
+      <div class="card-icon">問</div>
+      <div class="card-label">Practice</div>
+      <div class="card-title">Quiz</div>
+      <div class="card-desc">Kiểm tra từ vựng bằng trắc nghiệm 4 đáp án, chọn kiểu và cấp độ tuỳ ý.</div>
+    </a>
+
+    <!-- GRAMMAR -->
+    <a href="/grammar" class="nav-card">
+      <span class="card-badge badge-ready">Sẵn sàng</span>
+      <div class="card-icon">文</div>
+      <div class="card-label">Grammar</div>
+      <div class="card-title">Ngữ pháp</div>
+      <div class="card-desc">Thêm, tra cứu và tìm kiếm các mẫu ngữ pháp theo cấp độ JLPT.</div>
+    </a>
+
+  </div>
+</div>
+
+<footer>学ぶことは一生続く ✦ Học tập là hành trình cả đời</footer>
+
+</body>
+</html>
